@@ -1,0 +1,125 @@
+name: practica-7-joaquin
+
+services:
+  postgresql:
+    image: postgres:16-alpine
+    container_name: joaquin-postgresql
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: clave1
+      POSTGRES_DB: joaquin
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${HOME}/datos-postgressql:/var/lib/postgresql/data
+      - ./postgres/Productos.sql:/docker-entrypoint-initdb.d/Productos.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d joaquin"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [red_laboratorio]
+    restart: unless-stopped
+
+  adminer:
+    image: adminer:4
+    container_name: joaquin-adminer
+    environment:
+      ADMINER_DEFAULT_SERVER: postgresql
+    ports:
+      - "9091:8080"
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    networks: [red_laboratorio]
+    restart: unless-stopped
+
+  php:
+    build: ./php
+    container_name: joaquin-php
+    environment:
+      DB_HOST: postgresql
+      DB_PORT: "5432"
+      DB_NAME: joaquin
+      DB_USER: root
+      DB_PASSWORD: clave1
+    expose:
+      - "9000"
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    networks: [red_laboratorio]
+    restart: unless-stopped
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.1
+    container_name: joaquin-elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      xpack.ml.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health >/dev/null"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    networks: [red_laboratorio]
+    restart: unless-stopped
+
+  fluentd:
+    build: ./fluentd
+    container_name: joaquin-fluentd
+    ports:
+      # El controlador fluentd de Docker se ejecuta en el HOST, no en la red Compose.
+      - "127.0.0.1:24224:24224/tcp"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "ruby -rsocket -e 'TCPSocket.new(\"127.0.0.1\", 24224).close'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks: [red_laboratorio]
+    restart: unless-stopped
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.17.1
+    container_name: joaquin-kibana
+    environment:
+      ELASTICSEARCH_HOSTS: "http://elasticsearch:9200"
+      SERVER_HOST: "0.0.0.0"
+    ports:
+      - "5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks: [red_laboratorio]
+    restart: unless-stopped
+
+  apache:
+    build: ./apache
+    container_name: joaquin-apache
+    ports:
+      - "9092:80"
+    depends_on:
+      php:
+        condition: service_started
+      fluentd:
+        condition: service_healthy
+    logging:
+      driver: fluentd
+      options:
+        fluentd-address: "127.0.0.1:24224"
+        fluentd-async: "true"
+        tag: "apache.access"
+    networks: [red_laboratorio]
+    restart: unless-stopped
+
+networks:
+  red_laboratorio:
+    driver: bridge

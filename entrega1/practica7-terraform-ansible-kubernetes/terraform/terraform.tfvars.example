@@ -1,0 +1,44 @@
+# Copia este archivo a terraform.tfvars y pon tu token real.
+# No subas terraform.tfvars a ninguna entrega pública.
+
+proxmox_endpoint  = "https://172.16.90.200:8006/"
+proxmox_api_token = "ciber@pam!ciber_token_id=CAMBIA_ESTE_SECRETO"
+proxmox_insecure  = true
+
+proxmox_node_name = "pve"
+template_vm_id    = 500
+datastore_id      = "local-lvm"
+bridge            = "vmbr0"
+
+student_user = "joaquin"
+vm_user      = "ubuntu"
+vm_password  = "ubuntu"
+
+network_gateway = "172.16.90.200"
+
+vms = {
+  master = {
+    vm_id   = 201
+    ip_cidr = "172.16.90.161/24"
+    role    = "control_plane"
+    cores   = 2
+    memory  = 2048
+    disk_gb = 20
+  }
+  worker1 = {
+    vm_id   = 202
+    ip_cidr = "172.16.90.162/24"
+    role    = "worker"
+    cores   = 2
+    memory  = 2048
+    disk_gb = 20
+  }
+  worker2 = {
+    vm_id   = 203
+    ip_cidr = "172.16.90.163/24"
+    role    = "worker"
+    cores   = 2
+    memory  = 2048
+    disk_gb = 20
+  }
+}

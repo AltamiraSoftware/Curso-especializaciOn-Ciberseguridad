@@ -1,0 +1,57 @@
+
+---
+- name: Configurar servidores WEB2 y WEB3
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Crear usuario joaquin
+      ansible.builtin.user:
+        name: joaquin
+        shell: /bin/bash
+        create_home: true
+        state: present
+
+    - name: Comprobar servicios existentes
+      ansible.builtin.service_facts:
+
+    - name: Detener Apache2 si esta instalado
+      ansible.builtin.systemd:
+        name: apache2
+        state: stopped
+        enabled: false
+      when: "'apache2.service' in ansible_facts.services"
+
+    - name: Desinstalar Apache2
+      ansible.builtin.apt:
+        name: apache2
+        state: absent
+        purge: true
+
+    - name: Instalar Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Arrancar y habilitar Nginx
+      ansible.builtin.systemd:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Crear directorio app con permisos 0755
+      ansible.builtin.file:
+        path: /var/www/html/app
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Copiar ejemplo.html al servidor
+      ansible.builtin.copy:
+        src: ejemplo.html
+        dest: /var/www/html/app/ejemplo.html
+        owner: root
+        group: root
+        mode: "0644"

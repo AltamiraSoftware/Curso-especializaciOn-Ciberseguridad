@@ -1,0 +1,17 @@
+# Terraform
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/terraform.tfvars
+terraform/crash.log
+terraform/crash.*.log
+
+# Ansible generado por Terraform
+ansible/inventory.ini
+
+# Kubeconfig generado por Ansible
+kubeconfig-practica7
+
+# Temporales
+*.retry
+.DS_Store

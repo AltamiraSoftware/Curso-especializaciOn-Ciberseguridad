@@ -1,0 +1,18 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: practica6
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30091
+        hostPort: 30091
+        protocol: TCP
+      - containerPort: 30092
+        hostPort: 30092
+        protocol: TCP
+      - containerPort: 30200
+        hostPort: 30200
+        protocol: TCP
+      - containerPort: 30601
+        hostPort: 30601
+        protocol: TCP

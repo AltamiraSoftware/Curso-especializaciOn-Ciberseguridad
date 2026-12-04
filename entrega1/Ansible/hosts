@@ -1,0 +1,9 @@
+
+[webservers]
+WEB2joaquin ansible_host=172.16.90.152
+WEB3joaquin ansible_host=172.16.90.153
+
+[webservers:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=~/.ssh/id_rsa
+ansible_python_interpreter=/usr/bin/python3

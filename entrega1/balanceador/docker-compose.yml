@@ -1,0 +1,29 @@
+name: practica-docker-joaquin
+
+services:
+  balanceador:
+    build: ./balanceador
+    container_name: balanceador_joaquin
+    ports:
+      - "8088:80"
+    depends_on:
+      - joaquin1
+      - joaquin2
+    networks:
+      - red_web
+
+  joaquin1:
+    build: ./apache
+    container_name: joaquin1
+    networks:
+      - red_web
+
+  joaquin2:
+    build: ./nginx
+    container_name: joaquin2
+    networks:
+      - red_web
+
+networks:
+  red_web:
+    driver: bridge

@@ -1,0 +1,7 @@
+---
+kubernetes_version: "1.30"
+pod_network_cidr: "10.244.0.0/16"
+service_cidr: "10.96.0.0/12"
+kubeconfig_remote_path: "/home/{{ ansible_user }}/.kube/config"
+local_kubeconfig_path: "../kubeconfig-practica7"
+app_namespace: "practica7"

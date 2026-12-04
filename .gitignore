@@ -1,0 +1,16 @@
+# Secretos y estado local
+**/.terraform/
+**/.vagrant/
+**/terraform.tfvars
+**/*.tfstate
+**/*.tfstate.*
+**/crash.log
+**/crash.*.log
+**/kubeconfig-*
+**/inventory.ini
+**/*.retry
+
+# Sistema/editor
+.DS_Store
+Thumbs.db
+*~

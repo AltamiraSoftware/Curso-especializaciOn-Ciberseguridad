@@ -1,0 +1,19 @@
+Uso diario:
+
+  1. Ver la web:
+     http://127.0.0.1:30080
+
+  2. Usar kubectl desde el host:
+     export KUBECONFIG=/home/ciber1/peps/entrega1/practica7-terraform-ansible-kubernetes/kubeconfig-practica7-local
+     kubectl get nodes
+     kubectl -n practica7 get pods,svc
+
+  3. Ver estado del túnel:
+     systemctl --user status practica7-tunnel.service
+
+  4. Reiniciarlo si algo falla:
+     systemctl --user restart practica7-tunnel.service
+
+  5. Ver logs:
+     journalctl --user -u practica7-tunnel.service -n 50
+

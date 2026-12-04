@@ -1,0 +1,82 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  # Usamos una caja base común de Ubuntu para todas las máquinas
+  config.vm.box = "ubuntu/focal64"
+
+  # ----------------------------------------------------
+  # 1. Primera máquina: BBDD
+  # ----------------------------------------------------
+  config.vm.define "BBDDjoaquingarcia" do |bbdd|
+    bbdd.vm.box = "ubuntu/focal64"
+    bbdd.vm.hostname = "servidorBBDDjoaquingarcia"
+    
+    # Red privada con IP fija
+    bbdd.vm.network "private_network", ip: "192.168.56.31"
+    
+    # Redirección de puertos (host 33060 -> invitado 3306)
+    bbdd.vm.network "forwarded_port", guest: 3306, host: 33060
+
+    bbdd.vm.provider "virtualbox" do |vb|
+      vb.memory = "2048"
+      vb.cpus = 2
+    end
+
+    # Provisionamiento: Instalar python3-pip al crearse
+    bbdd.vm.provision "shell", inline: <<-SHELL
+      apt-get update
+      apt-get install -y python3-pip
+    SHELL
+  end
+
+  # ----------------------------------------------------
+  # 2. Segunda máquina: WEB0
+  # ----------------------------------------------------
+  config.vm.define "WEB0joaquingarcia" do |web0|
+    web0.vm.box = "ubuntu/focal64"
+    web0.vm.hostname = "servidorWebjoaquin"
+    
+    # Red privada con IP fija
+    web0.vm.network "private_network", ip: "192.168.56.32"
+    
+    # Redirección de puertos (host 8080 -> invitado 80)
+    web0.vm.network "forwarded_port", guest: 80, host: 8080
+
+    web0.vm.provider "virtualbox" do |vb|
+      vb.memory = "1024"
+      vb.cpus = 2
+    end
+
+    # Provisionamiento: Instalar default-jre al crearse
+    web0.vm.provision "shell", inline: <<-SHELL
+      apt-get update
+      apt-get install -y default-jre
+    SHELL
+  end
+
+  # ----------------------------------------------------
+  # 3. Tercera máquina: WEB1
+  # ----------------------------------------------------
+  config.vm.define "WEB1joaquingarcia" do |web1|
+    web1.vm.box = "ubuntu/focal64"
+    web1.vm.hostname = "servidorWeb2joaquin"
+    
+    # Red privada con IP fija
+    web1.vm.network "private_network", ip: "192.168.56.33"
+    
+    # Redirección de puertos (host 9090 -> invitado 80)
+    web1.vm.network "forwarded_port", guest: 80, host: 9090
+
+    web1.vm.provider "virtualbox" do |vb|
+      vb.memory = "2048"
+      vb.cpus = 2
+    end
+
+    # Provisionamiento: Actualizar todos los paquetes al crearse
+    web1.vm.provision "shell", inline: <<-SHELL
+      apt-get update
+      apt-get upgrade -y
+    SHELL
+  end
+end
